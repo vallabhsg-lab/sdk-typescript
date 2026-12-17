@@ -41,6 +41,7 @@ export type PutOrganizationSecretParameters = paths["/api/v2/organizations/{org_
 export type PutOrganizationSecretBody = NonNullable<paths["/api/v2/organizations/{org_id}/secrets/{name}"]["put"]["requestBody"]>["content"]["application/json"];
 export type ReadEnterpriseApprovalParameters = paths["/v2/enterprises/{enterprise}/approvals/{approval_id}"]["get"]["parameters"];
 export type ReadEnterpriseConfigParameters = paths["/v2/enterprises/{enterprise}/config"]["get"]["parameters"];
+export type GetEnterpriseConfigurationSchemaParameters = paths["/v2/enterprises/{enterprise}/config/schema"]["get"]["parameters"];
 export type ListEnterpriseRulesParameters = paths["/v2/enterprises/{enterprise}/rules"]["get"]["parameters"];
 export type ReadEnterpriseRuleParameters = paths["/v2/enterprises/{enterprise}/rules/{name}"]["get"]["parameters"];
 export type GetPersonalNotificationsParameters = paths["/v2/me/notifications"]["get"]["parameters"];
@@ -92,7 +93,9 @@ export type VerifyConnectionParameters = paths["/v2/orgs/{org_id}/connections:ve
 export type VerifyConnectionBody = NonNullable<paths["/v2/orgs/{org_id}/connections:verify"]["post"]["requestBody"]>["content"]["application/json"];
 export type ListCustomerMcpServersParameters = paths["/v2/orgs/{org_id}/customer-mcp-servers"]["get"]["parameters"];
 export type ListInheritedEnterpriseRulesParameters = paths["/v2/orgs/{org_id}/enterprise-rules"]["get"]["parameters"];
+export type ListEnvironmentsParameters = paths["/v2/orgs/{org_id}/environments"]["get"]["parameters"];
 export type ListPostgresCatalogBindingsParameters = paths["/v2/orgs/{org_id}/environments/{env_id}/postgres-catalog-bindings"]["get"]["parameters"];
+export type GetEnvironmentSyncStatusParameters = paths["/v2/orgs/{org_id}/environments/{env_id}/sync-status"]["get"]["parameters"];
 export type ListReviewCandidatesParameters = paths["/v2/orgs/{org_id}/first-review-candidates"]["get"]["parameters"];
 export type ListAutomaticFixRulesParameters = paths["/v2/orgs/{org_id}/fix-rules"]["get"]["parameters"];
 export type ListLearningsParameters = paths["/v2/orgs/{org_id}/learnings"]["get"]["parameters"];
@@ -100,6 +103,8 @@ export type RequestLearningDecisionHandoffParameters = paths["/v2/orgs/{org_id}/
 export type RequestLearningDecisionHandoffBody = NonNullable<paths["/v2/orgs/{org_id}/learnings/{learning_id}/decision-handoff"]["post"]["requestBody"]>["content"]["application/json"];
 export type GetLearningReviewMdMoveParameters = paths["/v2/orgs/{org_id}/learnings/{learning_id}/moves/{move_id}"]["get"]["parameters"];
 export type ListOrganizationMembersParameters = paths["/v2/orgs/{org_id}/members"]["get"]["parameters"];
+export type GetOrganizationMemoryFileParameters = paths["/v2/orgs/{org_id}/memory/file"]["get"]["parameters"];
+export type ListOrganizationMemoryParameters = paths["/v2/orgs/{org_id}/memory/tree"]["get"]["parameters"];
 export type GetNotificationDefaultsParameters = paths["/v2/orgs/{org_id}/notification-defaults"]["get"]["parameters"];
 export type PatchNotificationDefaultsParameters = paths["/v2/orgs/{org_id}/notification-defaults"]["patch"]["parameters"];
 export type PatchNotificationDefaultsBody = NonNullable<paths["/v2/orgs/{org_id}/notification-defaults"]["patch"]["requestBody"]>["content"]["application/json"];
@@ -261,6 +266,10 @@ export class Operations {
     return this.invoke("GET", "/v2/enterprises/{enterprise}/config", parameters, undefined, { etag: true });
   }
 
+  getEnterpriseConfigurationSchema(parameters: GetEnterpriseConfigurationSchemaParameters): Promise<components["schemas"]["ConfigurationSchema"]> {
+    return this.invoke("GET", "/v2/enterprises/{enterprise}/config/schema", parameters);
+  }
+
   listEnterpriseRules(parameters: ListEnterpriseRulesParameters): Promise<components["schemas"]["EnterpriseRulePage"]> {
     return this.invoke("GET", "/v2/enterprises/{enterprise}/rules", parameters);
   }
@@ -417,8 +426,16 @@ export class Operations {
     return this.invoke("GET", "/v2/orgs/{org_id}/enterprise-rules", parameters);
   }
 
+  listEnvironments(parameters: ListEnvironmentsParameters): Promise<components["schemas"]["EnvironmentListResponse"]> {
+    return this.invoke("GET", "/v2/orgs/{org_id}/environments", parameters);
+  }
+
   listPostgresCatalogBindings(parameters: ListPostgresCatalogBindingsParameters): Promise<components["schemas"]["PostgresCatalogBindingPage"]> {
     return this.invoke("GET", "/v2/orgs/{org_id}/environments/{env_id}/postgres-catalog-bindings", parameters);
+  }
+
+  getEnvironmentSyncStatus(parameters: GetEnvironmentSyncStatusParameters): Promise<components["schemas"]["EnvironmentSyncStatusResponse"]> {
+    return this.invoke("GET", "/v2/orgs/{org_id}/environments/{env_id}/sync-status", parameters);
   }
 
   listReviewCandidates(parameters: ListReviewCandidatesParameters): Promise<components["schemas"]["ReviewCandidates"]> {
@@ -443,6 +460,14 @@ export class Operations {
 
   listOrganizationMembers(parameters: ListOrganizationMembersParameters): Promise<components["schemas"]["OrganizationMemberPage"]> {
     return this.invoke("GET", "/v2/orgs/{org_id}/members", parameters);
+  }
+
+  getOrganizationMemoryFile(parameters: GetOrganizationMemoryFileParameters): Promise<components["schemas"]["MemoryFileView"]> {
+    return this.invoke("GET", "/v2/orgs/{org_id}/memory/file", parameters);
+  }
+
+  listOrganizationMemory(parameters: ListOrganizationMemoryParameters): Promise<components["schemas"]["MemoryTree"]> {
+    return this.invoke("GET", "/v2/orgs/{org_id}/memory/tree", parameters);
   }
 
   getNotificationDefaults(parameters: GetNotificationDefaultsParameters): Promise<RevisionResponse<components["schemas"]["NotificationDefaults"]>> {

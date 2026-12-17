@@ -155,7 +155,7 @@ export interface paths {
         put?: never;
         /**
          * Review pushed commits
-         * @description Reviews the change from an exact base commit to an exact head commit, both of which GitHub has in the repository, and returns those commits' review when one exists. The base must be an ancestor of the head. The review reads only those two commits, and is never posted to a pull request. Requires live GitHub read access; the same commits always return the same review.
+         * @description Reviews the change from an exact base commit to an exact head commit, both of which the source host has in the repository, and returns those commits' review when one exists. The base must be an ancestor of the head. The review reads only those two commits, and is never posted to a pull request. Requires live repository read access (or the Developer role or higher on a hosted project); the same commits always return the same review.
          */
         post: operations["request_commit_review"];
         delete?: never;
@@ -195,7 +195,7 @@ export interface paths {
         put?: never;
         /**
          * Upload coverage reports
-         * @description Records the LCOV, Cobertura, JaCoCo or Go coverage reports a CI run produced for one exact commit GitHub has in the repository, for COVERAGE checks that accept uploads. Coverage uploads are in private beta: an organization that is not admitted gets 403 with the problem code `private_beta_required`. A branch, tag or abbreviated SHA, or a report that cannot be read, gets 422 and stores nothing. Requires a repository-restricted token and live GitHub write access, or a full platform administrator browser session with current App access. The same reports for the same commit return the report already recorded.
+         * @description Records LCOV, Cobertura, JaCoCo or Go coverage reports for an exact commit in the connected repository. Uploads require private beta admission. Organizations outside the beta get 403 with the problem code `private_beta_required`. Use a repository-restricted token whose holder has current write access (Developer or higher on a hosted project), or a recent full platform administrator browser session with a connection that can read the repository. A branch, tag, abbreviated SHA, missing commit or unreadable report gets 422 and stores nothing. Retrying the same reports for the same commit returns the original report.
          */
         post: operations["upload_coverage_reports"];
         delete?: never;
@@ -215,7 +215,7 @@ export interface paths {
         put?: never;
         /**
          * Review selected whole files
-         * @description Reviews up to twenty exact file paths at one pushed commit. Requires live GitHub read access and verifies every path at that commit. The retained selection is immutable; a repeat by the same person returns its review. Results remain in Proofline and are never posted to GitHub.
+         * @description Reviews up to twenty exact file paths at one pushed commit. Requires live repository read access (or the Developer role or higher on a hosted project), and verifies every path at that commit. The retained selection is immutable; a repeat by the same person returns its review. Results remain in Proofline and are never posted to the source host.
          */
         post: operations["request_file_review"];
         delete?: never;
@@ -235,7 +235,7 @@ export interface paths {
         put?: never;
         /**
          * Review local changes
-         * @description Reviews a unified diff against a commit GitHub has in the repository. The review reads only that commit and the patch, runs no assessment, and never posts to a pull request. With `verify_finding_ids`, the review detail lists one outcome for each named finding series, `PENDING` and then `NOT_VERIFIED`. For a kept check, `stored_check` gives its command and last result. Requires live GitHub read access. The same base, patch and set of findings return the same review.
+         * @description Reviews a unified diff against a commit the source host has in the repository. The review reads only that commit and the patch, runs no assessment, and never posts to a pull request. With `verify_finding_ids`, the review detail lists one outcome for each named finding series, `PENDING` and then `NOT_VERIFIED`. For a kept check, `stored_check` gives its command and last result. Requires live repository read access (or the Developer role or higher on a hosted project). The same base, patch and set of findings return the same review.
          */
         post: operations["request_patch_review"];
         delete?: never;
@@ -295,7 +295,7 @@ export interface paths {
         put?: never;
         /**
          * Request a whole-repository review of a revision
-         * @description Reviews the whole repository at one commit, resolved once from `ref` or named by `commit_sha`, and records that resolution. Whole-repository reviews are in private beta: an organization that is not admitted gets 403 with the problem code `private_beta_required`. Requires live GitHub write access, and `budget_credits` at most the organization's whole-repository review credit limit; a limit of 0 turns whole-repository reviews off. Sending the same `request_id` again returns the first resolution. Results remain in Proofline and are never posted to GitHub.
+         * @description Reviews the whole repository at one commit, resolved once from `ref` or named by `commit_sha`, and records that resolution. Whole-repository reviews are in private beta: an organization that is not admitted gets 403 with the problem code `private_beta_required`. GitHub requires current repository write access. On GitLab, the connected root group's Owner must have project read access and name the default branch as `ref`. The organization's on-demand limit caps `budget_credits`. A limit of 0 turns on-demand reviews off. Sending the same `request_id` again returns the first resolution. Results remain in Proofline and are never posted to the source host.
          */
         post: operations["request_scan"];
         delete?: never;
@@ -616,6 +616,26 @@ export interface paths {
          * @description Returns the enterprise's saved overrides and effective settings. With `explain=true`, also returns per-setting sources and lock owners. An enterprise administrator's session or an enterprise read grant for this enterprise can call it. An absent enterprise or one outside the caller's authority returns `urn:proofline:api:v2:not_found`.
          */
         get: operations["read_enterprise_config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/enterprises/{enterprise}/config/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the settings registry for an enterprise
+         * @description Returns each setting's default, layers and JSON Schema and the schema of each layer's document. The registry is the same for all enterprises and organizations. An enterprise administrator's session or an enterprise read grant for this enterprise can call it.
+         */
+        get: operations["get_enterprise_configuration_schema"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1275,6 +1295,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v2/orgs/{org_id}/environments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List environments with cloud connections, repositories, and Kian sync status
+         * @description Lists active environments for the organization with their linked AWS, GCP, and Azure cloud connections, bound repositories, and latest Kian inventory sync status. Reports COMPLETE only when a qualified kian_inventory_sync_results receipt was recorded at or after kian_authority_environments.recorded_at. Requires an organization session or unrestricted org:read bearer.
+         */
+        get: operations["list_environments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v2/orgs/{org_id}/environments/{env_id}/postgres-catalog-bindings": {
         parameters: {
             query?: never;
@@ -1287,6 +1327,26 @@ export interface paths {
          * @description Lists enabled bindings by creation time descending, then binding ID descending. Each item includes its saved settings, their revision and the most recently received upload's state. Use an organization session or an unrestricted org:read bearer. Pass next_cursor to continue in the same environment.
          */
         get: operations["list_postgres_catalog_bindings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/orgs/{org_id}/environments/{env_id}/sync-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read an environment's Kian inventory sync status
+         * @description Returns one active environment's linked AWS, GCP, and Azure cloud connections, bound repositories, and latest Kian inventory sync receipt (NOT_STARTED, RUNNING, COMPLETE, or FAILED, with resource count and timestamp). Reports COMPLETE only when a qualified kian_inventory_sync_results receipt was recorded at or after kian_authority_environments.recorded_at. Requires an organization session or unrestricted org:read bearer.
+         */
+        get: operations["get_environment_sync_status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1407,6 +1467,46 @@ export interface paths {
          * @description Returns the organization's active members in ascending order by lowercased display name, falling back to lowercased login when no display name is set. The unique Proofline user ID breaks ties in ascending order. Each member is keyed by provider identity, with the stored role and whether the person holds a developer seat. Name, login and avatar are display data. Use next_cursor to read current members after the saved position. If an older cursor's boundary member is no longer available, the API returns 400. Restart without a cursor.
          */
         get: operations["list_organization_members"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/orgs/{org_id}/memory/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one organization memory file
+         * @description Returns one memory file the signed-in person can read, with the commits that changed it. Supply change_sha from the history to read that revision's diff, with history_cursor set to the page's history_position, or pass next_history_cursor to page through older history. Says whether the file is a retired policy. Requires the Memory private beta; organization, CI job and service account tokens are refused.
+         */
+        get: operations["get_organization_memory_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/orgs/{org_id}/memory/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the organization's memory entries
+         * @description Lists one page of the policy, decision, Kian runtime and observation entries the signed-in person can read in the organization's versioned memory, at one committed snapshot. Proofline checks each repository and environment against the person's current source grants. A CLI sign-in omits projects that require a source grant from a browser session. Supply repository_id to list one repository. Pass next_cursor as cursor to continue the same snapshot. Requires the Memory private beta; organization, CI job and service account tokens are refused.
+         */
+        get: operations["list_organization_memory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1577,7 +1677,7 @@ export interface paths {
         get: operations["get_repo_config"];
         /**
          * Replace the repository's configuration overrides
-         * @description Takes the complete override map. Supply the exact quoted configuration revision in If-Match and a request UUID in Idempotency-Key. An authorized retry returns the original revision. A sensitive change returns an approval link.
+         * @description Takes the complete override map. Supply the exact quoted configuration revision in If-Match and a request UUID in Idempotency-Key. An authorized retry returns the original revision. A sensitive change returns an approval link. Changing `scheduled_reviews` requires a browser session as one of the customer's own organization administrators. An otherwise authorized caller gets 403 with the problem code `private_beta_required` if the organization lacks admission to the Scheduled scans private beta.
          */
         put: operations["replace_repo_config"];
         post?: never;
@@ -1586,7 +1686,7 @@ export interface paths {
         head?: never;
         /**
          * Set or clear repository configuration overrides
-         * @description Takes a set map and an unset list. Supply the exact quoted configuration revision in If-Match and a request UUID in Idempotency-Key. An authorized retry returns the original revision. A sensitive change returns an approval link.
+         * @description Takes a set map and an unset list. Supply the exact quoted configuration revision in If-Match and a request UUID in Idempotency-Key. An authorized retry returns the original revision. A sensitive change returns an approval link. Changing `scheduled_reviews` requires a browser session as one of the customer's own organization administrators. An otherwise authorized caller gets 403 with the problem code `private_beta_required` if the organization lacks admission to the Scheduled scans private beta.
          */
         patch: operations["patch_repo_config"];
         trace?: never;
@@ -1602,7 +1702,7 @@ export interface paths {
         put?: never;
         /**
          * Preview a change to repository configuration
-         * @description Previews a replacement or patch and returns the base revision, changes by key, validation results and required approval categories. The preview hides protected values and saves no change or proposal.
+         * @description Previews a replacement or patch and returns the base revision, changes by key, validation results and required approval categories. The preview hides protected values and saves no change or proposal. Changing `scheduled_reviews` requires a browser session as one of the customer's own organization administrators. An otherwise authorized caller gets 403 with the problem code `private_beta_required` if the organization lacks admission to the Scheduled scans private beta.
          */
         post: operations["plan_repository_configuration"];
         delete?: never;
@@ -2460,15 +2560,16 @@ export interface components {
         AuditStatus: "PENDING" | "RUNNING" | "COMPLETED" | "INCOMPLETE" | "FAILED" | "STOPPED" | "SUPERSEDED";
         AuthorChoice: {
             /**
+             * @description The author's developer identity, present when `author` takes it instead of
+             *      the numeric `id`. Pass `gitlab:<provider_host>:<provider_object_id>` as `author`.
+             */
+            developer?: components["schemas"]["DeveloperIdentity"] | null;
+            /**
              * Format: int64
-             * @description The pull request author's GitHub user ID, the value the `author` filter
-             *      accepts.
+             * @description The provider's user ID. Pass this number as `author` for GitHub.
              */
             id: number;
-            /**
-             * @description The author's most recently recorded GitHub login, a display label. Null
-             *      when none is recorded.
-             */
+            /** @description Most recently recorded login or username. */
             login?: string | null;
         };
         /** @enum {string} */
@@ -2536,6 +2637,17 @@ export interface components {
         };
         /** @enum {string} */
         AzureVerifyState: "PENDING" | "VERIFIED" | "REFUSED";
+        BoundRepository: {
+            environment_names: string[];
+            full_name: string;
+            participation: string;
+            /** @description Recorded source provider (`github`, `gitlab`, etc.). */
+            provider: string;
+            /** @description Recorded source host (`github.com`, `gitlab.com`, or an enterprise host). */
+            provider_host: string;
+            /** Format: uuid */
+            repository_id: string;
+        };
         /**
          * @description One credited capability's probe result.
          *
@@ -2575,6 +2687,11 @@ export interface components {
             /** @description Whether the diagram was drawn, or why no diagram is available. */
             outcome: components["schemas"]["ChangeDiagramOutcome"];
         };
+        /**
+         * @description Which provider the change opens on, so the console can name it.
+         * @enum {string}
+         */
+        ChangeProvider: "github" | "gitlab";
         /** @description What a review recorded about its change. */
         ChangeSummary: {
             /** @description The compared base commit. Null when the review pinned none. */
@@ -2669,6 +2786,8 @@ export interface components {
             /** @constant */
             type: "urn:proofline:api:v2:approval_rejected";
         };
+        /** @enum {string} */
+        CloudConnectionProvider: "AWS" | "GCP" | "AZURE";
         /** @description An unrevoked intake, listed without its credential. */
         CloudMonitoringIntake: {
             /** Format: date-time */
@@ -2891,13 +3010,14 @@ export interface components {
          */
         CommitReviewRequest: {
             /**
-             * @description The full 40-character commit the change is compared with. GitHub must
-             *      have it in this repository, and it must be an ancestor of the head.
+             * @description The full 40-character commit the change is compared with. The source
+             *      host must have it in this repository, and it must be an ancestor of
+             *      the head.
              */
             base_commit_sha: string;
             /**
-             * @description The full 40-character commit the change ends at. GitHub must have it
-             *      in this repository.
+             * @description The full 40-character commit the change ends at. The source host must
+             *      have it in this repository.
              */
             head_commit_sha: string;
         };
@@ -2946,6 +3066,9 @@ export interface components {
              *      `document_pins` and `scheduled_reviews` entry, and each declared
              *      `outside_environment_paths` prefix.
              *      An inherited task model names the immediate fallback task in `inherited_from`.
+             *      For `inline_comment_ceiling` and `follow_up_inline_comment_limit`,
+             *      `inherited_from` is `strictness` when the effective level supplies the
+             *      limit. An explicit number or a ceiling locked to an earlier level omits it.
              *      Recorded document provenance includes `author_display_name` (falling
              *      back to the author's login) and the RFC 3339 `written_at` timestamp.
              *      `redacted` is present and `true` when the setting is protected and its
@@ -2953,6 +3076,11 @@ export interface components {
              *      `member_sources`. Other entries omit `redacted`.
              */
             explain?: unknown;
+            /**
+             * @description With `explain=true`, settings ignored in the pinned repository file.
+             *      Empty for an organization or a commit with no file.
+             */
+            ignored?: components["schemas"]["IgnoredFileSetting"][] | null;
             /**
              * @description With an explained organization read and model settings access, key presence
              *      for the effective proof provider.
@@ -3227,7 +3355,7 @@ export interface components {
             /** @description Always `unprocessable coverage upload`. */
             title: string;
         };
-        /** @description Coverage reports from a CI run for one commit in a GitHub repository. */
+        /** @description Coverage reports from a CI run for one commit in a connected repository. */
         CoverageUploadRequest: {
             /**
              * @description One to 50 reports, each LCOV, Cobertura XML, `JaCoCo` XML or a Go
@@ -3235,9 +3363,9 @@ export interface components {
              */
             reports: components["schemas"]["UploadedReport"][];
             /**
-             * @description The full 40-character commit the tests ran on. GitHub must have it in
-             *      this repository. A merge commit counts for a pull request head that is
-             *      one of its two parents.
+             * @description The full 40-character commit SHA the tests ran on. The repository must
+             *      contain this commit. A merge commit counts for a reviewed head that
+             *      is one of its two parents.
              */
             tested_sha: string;
         };
@@ -3528,9 +3656,16 @@ export interface components {
              *      when credits refused its model, `MODEL_ANSWER_WITHHELD` when the
              *      credential mask withheld its model's answer after the source was read,
              *      `SPEND_LIMIT_REACHED` when a monthly spend limit refused it,
-             *      `GITHUB_REFUSED` when GitHub refused its read of the repository, and
-             *      `MODEL_<cause>` when its model binding did not resolve. Absent
-             *      otherwise; other recorded details stay private.
+             *      `GITHUB_REFUSED` when GitHub refused its read of the repository,
+             *      `PROVIDER_UNUSABLE` when the model provider rejected the organization's
+             *      configured API key, and `MODEL_<cause>` when its model binding did not
+             *      resolve. An `EXCLUDED` code assessment names why it read nothing:
+             *      `NOT_SAMPLED` when the pull request is outside the share that gets an
+             *      automatic review, `CONFIGURATION_EXCLUDED` when the repository's review
+             *      configuration excluded the change, `PROTECTED_MERGE` when the head adds
+             *      no changes of its own, and `FORK_PULL_REQUEST` when a fork's pull
+             *      request waits for a seated user's request. Absent otherwise; other
+             *      recorded details stay private.
              */
             reason_codes?: string[] | null;
             /**
@@ -3655,6 +3790,13 @@ export interface components {
              */
             github_comment_url?: string | null;
             /**
+             * @description The merge request note published for this occurrence of the
+             *      finding: its diff discussion, or the note that replaced a refused one.
+             *      A grouped finding links its group's note. Absent when this review
+             *      confirmed none; earlier runs are never used as a fallback.
+             */
+            gitlab_note_url?: string | null;
+            /**
              * Format: uuid
              * @description The finding's ID.
              */
@@ -3728,10 +3870,12 @@ export interface components {
              */
             actor_login?: string | null;
             /**
-             * @description The actor's GitHub profile name, when known. Lead with it; the login
+             * @description The actor's display name, when known. Lead with it; the login
              *      is the fallback. Null for the automatic decision.
              */
             actor_name?: string | null;
+            /** @description Profile of the source provider account that authorized the decision. */
+            actor_profile_url?: string | null;
             /** @description For `ALREADY_COVERED`, `HUMAN` or `BOT`. Null for every other decision. */
             covering_author_kind?: string | null;
             /**
@@ -3876,9 +4020,9 @@ export interface components {
              */
             comment_guidance?: components["schemas"]["RecordedCommentGuidance"][];
             /**
-             * @description The GitHub comparison of the base and head commits. Null unless both
-             *      are pinned and the repository is known, and for a patch review, whose
-             *      head GitHub does not have.
+             * @description The recorded source host's comparison of the base and head
+             *      commits. Null unless both are exact pinned commits and the repository is
+             *      known, and for a patch review, whose head the provider does not have.
              */
             compare_url?: string | null;
             /**
@@ -3953,6 +4097,11 @@ export interface components {
              *      Write authorization is checked again when a fix is requested.
              */
             fix_generation_enabled?: boolean;
+            /**
+             * @description Whether this pull request review has a saved step walkthrough at its
+             *      pinned head. The tab reads its contents separately.
+             */
+            has_step_walkthrough?: boolean | null;
             /**
              * @description The head commit this review is pinned to. For a patch review, the
              *      revision ID Proofline derives from its base commit and patch digest,
@@ -4288,6 +4437,20 @@ export interface components {
         DeployCoverageState: "VERIFIED" | "VERIFIED_UNTIL_SUPERSEDED" | "SUPERSEDED" | "INCOMPLETE" | "UNRECORDED" | "NOT_YET_DUE" | "UNVERIFIED" | "FAILED" | "INACTIVE";
         /** @description A named reason a check could not establish part of what it compares. */
         DeployVerificationGap: "CHANGE_CHECK_MISSING" | "CHANGE_CHECK_INCOMPLETE" | "ENVIRONMENT_NOT_CHECKED" | "RUNNING_REVISION_UNKNOWN" | "RUNTIME_TARGET_UNAVAILABLE" | "RUNTIME_CAPABILITY_UNQUALIFIED" | "AWS_TELEMETRY_CONNECTION_UNAVAILABLE" | "RUNTIME_INVENTORY_UNAVAILABLE" | "RUNTIME_INVENTORY_STALE" | "RUNTIME_INVENTORY_INCOMPLETE" | "RUNTIME_SERVICE_UNKNOWN" | "RUNTIME_TRAFFIC_UNKNOWN" | "RUNTIME_REVISION_UNKNOWN" | "RUNTIME_ROLLOUT_UNSETTLED" | "RUNTIME_COMMIT_BINDING_MISSING" | "RUNTIME_ATTESTATIONS_PERMISSION_PENDING" | "RUNTIME_IMAGE_BUILT_EARLIER" | "RUNTIME_TASK_UNMAPPED" | "TELEMETRY_CONNECTION_UNAVAILABLE" | "TELEMETRY_CREDENTIAL_UNAVAILABLE" | "NO_SIGNALS_CONFIGURED" | "NO_SIGNALS_FOR_TASK_SERVICES" | "SIGNAL_PROJECT_NOT_CONNECTED" | "SIGNAL_CONFIGURATION_INVALID" | "SIGNAL_RESPONSE_INVALID" | "SIGNAL_READ_PARTIAL" | "SIGNAL_READ_UNAVAILABLE" | "SIGNAL_NO_DATA" | "SIGNAL_NOT_SINGLE_SERIES" | "SIGNAL_BUCKET_UNEXPECTED" | "BASELINE_UNAVAILABLE" | "BELOW_TRAFFIC_FLOOR" | "BASELINE_HELD_REGRESSION";
+        /** @description A developer's provider identity on the API. */
+        DeveloperIdentity: {
+            provider: components["schemas"]["DeveloperProvider"];
+            /**
+             * @description The provider host the developer was recorded on, such as a
+             *      self-managed host. Null only for a GitHub developer of an
+             *      organization whose GitHub host is not recorded.
+             */
+            provider_host?: string | null;
+            /** @description The provider's own ID for the user, as a decimal string. */
+            provider_object_id: string;
+        };
+        /** @enum {string} */
+        DeveloperProvider: "github" | "gitlab";
         /** @description The caller can distinguish each conflict by its problem type. */
         DisconnectConflict: components["schemas"]["ApprovalRequiredProblem"] | components["schemas"]["RequestIdConflictProblem"] | components["schemas"]["ClosedProposalProblem"];
         /**
@@ -4372,6 +4535,11 @@ export interface components {
         };
         /** @description One target's effective settings with the layer that supplied each. */
         EffectiveConfiguration: {
+            /**
+             * @description Settings ignored in the pinned repository file. Empty for an
+             *      organization or a commit with no file. Older servers omit this field.
+             */
+            ignored?: components["schemas"]["IgnoredFileSetting"][];
             /** @description The registry revision of the schema these settings follow. */
             registry_revision: string;
             /**
@@ -4565,6 +4733,28 @@ export interface components {
         EnvironmentCheckState: "CHECKED" | "CHECKING" | "NOT_CHECKED" | "NOT_APPLICABLE";
         /** @description Whether the review checked every environment it was required to check or attempted. */
         EnvironmentCoverage: "CHECKED" | "NOT_CHECKED" | "UNKNOWN";
+        EnvironmentListResponse: {
+            items: components["schemas"]["EnvironmentSummaryItem"][];
+        };
+        EnvironmentSummaryItem: {
+            cloud_connections: components["schemas"]["LinkedCloudConnection"][];
+            delivery_mechanism: string;
+            display_name: string;
+            /** Format: uuid */
+            environment_id: string;
+            external_key: string;
+            repositories: components["schemas"]["BoundRepository"][];
+            sync_status: components["schemas"]["KianInventorySyncStatus"];
+        };
+        EnvironmentSyncStatusResponse: {
+            cloud_connections: components["schemas"]["LinkedCloudConnection"][];
+            display_name: string;
+            /** Format: uuid */
+            environment_id: string;
+            external_key: string;
+            repositories: components["schemas"]["BoundRepository"][];
+            sync_status: components["schemas"]["KianInventorySyncStatus"];
+        };
         ExistingProblemChannelView: {
             /** @description Absent when problems are not posted to Slack. */
             channel_id?: string | null;
@@ -4599,7 +4789,7 @@ export interface components {
         /** @enum {string} */
         ExportValidation: "UNKNOWN" | "CONFIRMED" | "DISMISSED" | "FIXED" | "ACCEPTED_RISK" | "ALREADY_COVERED";
         /** @enum {string} */
-        ExportValidationSource: "ui" | "github_comment" | "proofline";
+        ExportValidationSource: "ui" | "github_comment" | "gitlab_note" | "proofline";
         FileFact: {
             /**
              * Format: int64
@@ -4883,6 +5073,11 @@ export interface components {
             github_reply: number;
             /**
              * Format: int64
+             * @description Series whose outcome comes from a merge request note (`gitlab_note`). Absent when zero.
+             */
+            gitlab_reply?: number;
+            /**
+             * Format: int64
              * @description Series whose outcome is `ALREADY_COVERED`, recorded by Proofline itself.
              */
             proofline: number;
@@ -4991,6 +5186,13 @@ export interface components {
              * @description The GitHub user ID captured as the actor, null when none was captured.
              */
             actor_github_user_id?: number | null;
+            /** @description The source host recorded with the actor, null when absent. */
+            actor_gitlab_host?: string | null;
+            /**
+             * Format: int64
+             * @description The actor's stable user ID on that source host, null when absent.
+             */
+            actor_gitlab_user_id?: number | null;
             /**
              * @description The GitHub login captured as display metadata at validation time, null when none was
              *      captured.
@@ -5045,8 +5247,8 @@ export interface components {
              */
             review_id: string;
             /**
-             * @description Where the decision was recorded: `ui` or `github_comment` for a person, `proofline` for
-             *      automatic coverage.
+             * @description A person recorded the decision through `ui`, `github_comment` or `gitlab_note`.
+             *      Automatic coverage uses `proofline`.
              */
             source: components["schemas"]["ExportValidationSource"];
             /** @description The recorded decision, including legacy `UNKNOWN` values. */
@@ -5181,6 +5383,24 @@ export interface components {
         HandoffLearningState: "DECLINED" | "OPEN" | "APPROVED" | "RETIRED" | "EXPIRED";
         /** @enum {string} */
         HandoffStatus: "BROWSER_CONFIRMATION_REQUIRED";
+        /** @description A setting the resolver ignored in the pinned repository file. */
+        IgnoredFileSetting: {
+            /** @description Commit at which Proofline read the file. */
+            commit_sha: string;
+            /** @description Canonical setting key. */
+            key: string;
+            /**
+             * Format: uint
+             * @description One-based line of the setting, or null when the capture lacks its line.
+             */
+            line?: number | null;
+            /** @description For a locked key, the public source of the lock. */
+            locked_by?: unknown;
+            /** @description Repository-relative configuration file path. */
+            path: string;
+            /** @description Rejection code, such as `locked`, `file_cannot_own` or `missing_file_line`. */
+            reason: string;
+        };
         /**
          * @description Why an assessment of the review ended incomplete, as the assessment
          *      recorded it (`incompleteness_kind`), or `UNKNOWN` when none did.
@@ -5251,6 +5471,31 @@ export interface components {
         };
         /** @description What published a supported Kian finding. */
         KianFindingSource: "CONFIRMED_REQUIREMENT" | "INVESTIGATION" | "SHARED_IDENTITY";
+        KianInventorySyncStatus: {
+            /** Format: date-time */
+            kian_authority_recorded_at?: string | null;
+            outcome?: string | null;
+            /**
+             * @description Whether the latest complete receipt satisfies Kian authority
+             *      (`outcome = 'COMPLETE'` and `created_at >= kian_authority_environments.recorded_at`).
+             */
+            qualified_for_authority: boolean;
+            /** Format: uint64 */
+            resource_count?: number | null;
+            status: components["schemas"]["KianSyncState"];
+            /** Format: date-time */
+            synced_at?: string | null;
+            workflow_id?: string | null;
+        };
+        /**
+         * @description Sync state of an environment's Kian inventory.
+         *
+         *      `COMPLETE` is reported only when a `kian_inventory_sync_results` row with
+         *      `outcome = 'COMPLETE'` was recorded at or after
+         *      `kian_authority_environments.recorded_at` (Invariants #1 and #8).
+         * @enum {string}
+         */
+        KianSyncState: "NOT_STARTED" | "RUNNING" | "COMPLETE" | "FAILED";
         /** @enum {string} */
         LearningDecisionAction: "APPROVE" | "DECLINE";
         LearningDecisionHandoff: {
@@ -5343,7 +5588,10 @@ export interface components {
             failure?: string | null;
             /** Format: uuid */
             id: string;
+            /** @description URL of the pull request or merge request on the provider named by source_provider. */
             pull_request_url?: string | null;
+            /** @default github */
+            source_provider?: components["schemas"]["ChangeProvider"];
             status: components["schemas"]["ReviewMdMoveStatus"];
         };
         LearningScope: {
@@ -5358,6 +5606,15 @@ export interface components {
         /** @enum {string} */
         LearningStatus: "proposed" | "approved" | "declined" | "retired";
         LearningStatusFilter: "proposed";
+        LinkedCloudConnection: {
+            /** @description AWS account ID, GCP project ID, or Azure subscription UUID. */
+            account_id: string;
+            display_name?: string | null;
+            /** Format: uuid */
+            id: string;
+            provider: components["schemas"]["CloudConnectionProvider"];
+            status: string;
+        };
         /**
          * @description The count and outcome of a review's linked-issue receipt. Issue numbers,
          *      titles and the receipt's gaps stay in the receipt.
@@ -5443,6 +5700,57 @@ export interface components {
              */
             review_id: string;
         };
+        MemoryChange: {
+            after?: string | null;
+            before?: string | null;
+            sha: string;
+        };
+        MemoryEntry: {
+            /** Format: uint64 */
+            bytes: number;
+            name: string;
+            path: string;
+            scope_name?: string | null;
+        };
+        MemoryFileView: {
+            can_promote: boolean;
+            can_retire: boolean;
+            change?: components["schemas"]["MemoryChange"] | null;
+            content?: string | null;
+            head_sha: string;
+            history: components["schemas"]["MemoryRevision"][];
+            /**
+             * @description Names the snapshot and page that listed `history`. Send it as `history_cursor`
+             *      with a `change_sha` from this page so a later write cannot move that revision
+             *      out of the page.
+             */
+            history_position?: string | null;
+            history_truncated: boolean;
+            next_history_cursor?: string | null;
+            /** @description The file is a policy an administrator retired. Reviews do not read it. */
+            retired: boolean;
+        };
+        MemoryGroups: {
+            decisions: components["schemas"]["MemoryEntry"][];
+            kian_runtime: components["schemas"]["MemoryEntry"][];
+            observations: components["schemas"]["MemoryEntry"][];
+            policy: components["schemas"]["MemoryEntry"][];
+        };
+        MemoryRevision: {
+            /** Format: date-time */
+            committed_at: string;
+            sha: string;
+        };
+        MemoryTree: {
+            can_add_policy: boolean;
+            groups: components["schemas"]["MemoryGroups"];
+            head_sha?: string | null;
+            /**
+             * @description Present while the snapshot holds entries no page has considered yet. A page can
+             *      return no entry and still continue.
+             */
+            next_cursor?: string | null;
+        };
         /**
          * @description Who controls the model bound that stopped a code assessment. Persisted
          *      independently of its explanatory sentence; old records remain unknown.
@@ -5451,6 +5759,14 @@ export interface components {
         ModelBudgetBound: "ORGANIZATION_CREDITS" | "CODE_REVIEW_CEILING" | "DEPLOYMENT";
         ModelKeyStatus: {
             configured: boolean;
+            /**
+             * Format: date-time
+             * @description When the newest code assessment that used the active organization key
+             *      ended because the provider refused it (`PROVIDER_UNUSABLE`), and no
+             *      later assessment with that key completed. A replaced key has a new
+             *      identity, so its status starts without one.
+             */
+            provider_rejected_at?: string | null;
             source: components["schemas"]["ModelKeyStatusSource"];
         };
         ModelKeyStatusSource: "deployment" | "organization_credentials";
@@ -5889,11 +6205,14 @@ export interface components {
             /** @description Pass name from the closed routing schema. */
             name: string;
         };
-        /** @description Local changes to review: a unified diff against a commit GitHub has. */
+        /**
+         * @description Local changes to review: a unified diff against a commit the
+         *      repository's source host has.
+         */
         PatchReviewRequest: {
             /**
-             * @description The full 40-character commit the patch applies to. GitHub must have
-             *      it in this repository.
+             * @description The full 40-character commit the patch applies to. The source host
+             *      must have it in this repository.
              */
             base_commit_sha: string;
             /**
@@ -6544,12 +6863,20 @@ export interface components {
             reason: string;
         };
         RepositoryFileValidation: {
+            /**
+             * @description Nonblocking notices include the key, line and locking layer for each
+             *      submitted setting that an organization or enterprise lock overrides.
+             */
             notices: components["schemas"]["RepositoryFileDiagnostic"][];
             status: components["schemas"]["ConfigurationStatus"];
         };
         RepositoryFileValidationProblem: {
             detail: string;
             errors: components["schemas"]["RepositoryFileDiagnostic"][];
+            /**
+             * @description Nonblocking notices include the key, line and locking layer for each
+             *      submitted setting that an organization or enterprise lock overrides.
+             */
             notices: components["schemas"]["RepositoryFileDiagnostic"][];
             /** Format: uint16 */
             status: number;
@@ -6633,7 +6960,10 @@ export interface components {
             repositories: components["schemas"]["RepositoryOverrideItem"][];
         };
         RepositoryOverrideItem: {
-            /** @description Present only when source is file. */
+            /**
+             * @description Present only when source is file and one line declares the override.
+             *      A file pre-merge check has none.
+             */
             file_source?: components["schemas"]["RepositoryOverrideFileSource"] | null;
             full_name: string;
             /** Format: uuid */
@@ -6796,7 +7126,7 @@ export interface components {
             deletions: number;
         };
         ReviewFilters: {
-            /** @description Authors of visible pull request reviews, one per GitHub user. */
+            /** @description Authors of visible reviews, one per developer. */
             authors: components["schemas"]["AuthorChoice"][];
             /**
              * @description Environments assessed by at least one visible review, ordered by
@@ -7602,9 +7932,11 @@ export interface components {
         ScanResponse: {
             /**
              * @description `CREATED`, `EXISTING` when this request id was already resolved, or
-             *      `REPOSITORY_UNAVAILABLE` when GitHub could not resolve it.
+             *      `REPOSITORY_UNAVAILABLE` when the source provider could not resolve it.
              */
             outcome: string;
+            /** @description The recorded source provider for GitLab projects. Omitted on GitHub. */
+            provider?: string | null;
             /**
              * Format: uuid
              * @description The request's one resolution receipt.
@@ -7613,7 +7945,7 @@ export interface components {
             /**
              * Format: uuid
              * @description The whole-repository review, readable through the review routes.
-             *      Absent when GitHub could not resolve the request.
+             *      Absent when the source provider could not resolve the request.
              */
             review_id?: string | null;
         };
@@ -7692,7 +8024,7 @@ export interface components {
         };
         /**
          * @description What a grant admits. `WRITE` also admits review requests and reruns, and
-         *      needs the granting administrator's own GitHub write access.
+         *      needs the granting administrator's own write access to the repository.
          * @enum {string}
          */
         ServiceAccountGrantAccess: "READ" | "WRITE";
@@ -8614,7 +8946,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description Coverage reports from a CI run for one commit in a GitHub repository. */
+        /** @description Coverage reports from a CI run for one commit in a connected repository. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CoverageUploadRequest"];
@@ -8727,7 +9059,10 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description Local changes to review: a unified diff against a commit GitHub has. */
+        /**
+         * @description Local changes to review: a unified diff against a commit the
+         *      repository's source host has.
+         */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PatchReviewRequest"];
@@ -8963,8 +9298,8 @@ export interface operations {
                  */
                 audits?: string | null;
                 /**
-                 * @description `mine` for the caller's own pull requests, or a GitHub user ID. `mine`
-                 *      needs a person's sign-in or token.
+                 * @description A GitHub user ID or `gitlab:<provider_host>:<provider_object_id>` from
+                 *      the author choice. Use `mine` for the signed-in person's own reviews.
                  */
                 author?: string | null;
                 cursor?: string | null;
@@ -8993,7 +9328,14 @@ export interface operations {
                 kind?: string | null;
                 limit?: number | null;
                 /**
+                 * @description For merge request organizations. With kind=PULL_REQUEST, return up to eight latest reviews
+                 *      by merge request update time. Matches a literal title substring without
+                 *      regard to case. Accepts limit and include_filters, no pagination.
+                 */
+                merge_request_title?: string | null;
+                /**
                  * @description Qualifiers, quoted values, AND/OR, groups and minus exclusions.
+                 *      Search for `author:@me` or `author:"gitlab:<provider_host>:<provider_object_id>"`.
                  *      Use `type:scan` in the query or set `kind=REVISION_SCAN` to list
                  *      whole-repository reviews you can access, including retained reviews.
                  */
@@ -9088,8 +9430,8 @@ export interface operations {
                  */
                 audits?: string | null;
                 /**
-                 * @description `mine` for the caller's own pull requests, or a GitHub user ID. `mine`
-                 *      needs a person's sign-in or token.
+                 * @description A GitHub user ID or `gitlab:<provider_host>:<provider_object_id>` from
+                 *      the author choice. Use `mine` for the signed-in person's own reviews.
                  */
                 author?: string | null;
                 cursor?: string | null;
@@ -9118,7 +9460,14 @@ export interface operations {
                 kind?: string | null;
                 limit?: number | null;
                 /**
+                 * @description For merge request organizations. With kind=PULL_REQUEST, return up to eight latest reviews
+                 *      by merge request update time. Matches a literal title substring without
+                 *      regard to case. Accepts limit and include_filters, no pagination.
+                 */
+                merge_request_title?: string | null;
+                /**
                  * @description Qualifiers, quoted values, AND/OR, groups and minus exclusions.
+                 *      Search for `author:@me` or `author:"gitlab:<provider_host>:<provider_object_id>"`.
                  *      Use `type:scan` in the query or set `kind=REVISION_SCAN` to list
                  *      whole-repository reviews you can access, including retained reviews.
                  */
@@ -9586,6 +9935,55 @@ export interface operations {
                 };
             };
             /** @description urn:proofline:api:v2:invalid_request. The explain query parameter does not parse, or the enterprise reference is malformed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description urn:proofline:api:v2:not_found. No enterprise configuration is visible to this caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_enterprise_configuration_schema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enterprise: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The registry every layer and client shares. It is the same for every organization. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigurationSchema"];
+                };
+            };
+            /** @description urn:proofline:api:v2:invalid_request. The enterprise reference is malformed. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -10364,7 +10762,7 @@ export interface operations {
     get_config: {
         parameters: {
             query?: {
-                /** @description Also return the source of each effective value. */
+                /** @description Also return each effective value’s source and the ignored file settings. */
                 explain?: boolean;
             };
             header?: never;
@@ -10611,6 +11009,42 @@ export interface operations {
                     "application/json": components["schemas"]["EffectiveConfiguration"];
                 };
             };
+            /** @description urn:proofline:api:v2:invalid_request. A query parameter does not parse. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description urn:proofline:api:v2:not_authorized. The token lacks the `org:read` scope, or, with code `organization_wide_access_required`, a credential limited to some repositories asked for the organization's settings without `repository_id`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description urn:proofline:api:v2:not_found. No configuration at this path is visible to this caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The repository's configuration file at its default branch is not read yet, or could not be verified. Retry after the next default-branch capture. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
             default: {
                 headers: {
@@ -10712,7 +11146,11 @@ export interface operations {
             query?: {
                 /** @description The preceding page’s next_cursor for the same organization and key. */
                 cursor?: string | null;
-                /** @description Return the repositories overriding this organization key. */
+                /**
+                 * @description Return the repositories overriding this organization key, whose
+                 *      agent_review_policy differs from the default, or with `premerge_checks`
+                 *      those with an active pre-merge check of their own.
+                 */
                 key?: string | null;
                 /** @description Candidate repositories to visit on this page, from 1 to 25. Defaults to 25. */
                 limit?: number | null;
@@ -10788,6 +11226,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The repository's configuration could not be verified at a pinned commit. Retry after the default-branch capture is verified. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
             default: {
                 headers: {
@@ -10855,6 +11302,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConfigurationSchema"];
+                };
+            };
+            /** @description urn:proofline:api:v2:not_authorized. The token lacks the `org:read` scope. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description urn:proofline:api:v2:not_found. No configuration at this path is visible to this caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
@@ -11282,6 +11747,36 @@ export interface operations {
             };
         };
     };
+    list_environments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentListResponse"];
+                };
+            };
+            /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_postgres_catalog_bindings: {
         parameters: {
             query?: {
@@ -11305,6 +11800,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PostgresCatalogBindingPage"];
+                };
+            };
+            /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_environment_sync_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                env_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnvironmentSyncStatusResponse"];
                 };
             };
             /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
@@ -11518,6 +12044,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationMemberPage"];
+                };
+            };
+            /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_organization_memory_file: {
+        parameters: {
+            query: {
+                change_sha?: string | null;
+                /**
+                 * @description A `history_position` or `next_history_cursor` from an earlier response. The read
+                 *      then answers from that snapshot and page.
+                 */
+                history_cursor?: string | null;
+                path: string;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryFileView"];
+                };
+            };
+            /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_organization_memory: {
+        parameters: {
+            query?: {
+                /** @description The `next_cursor` of the page before this one. */
+                cursor?: string | null;
+                repository_id?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryTree"];
                 };
             };
             /** @description An RFC 9457 problem; the HTTP status remains authoritative. */
@@ -11927,7 +12525,7 @@ export interface operations {
     get_repo_config: {
         parameters: {
             query?: {
-                /** @description Also return the source of each effective value. */
+                /** @description Also return each effective value’s source and the ignored file settings. */
                 explain?: boolean;
             };
             header?: never;
@@ -12216,6 +12814,15 @@ export interface operations {
             };
             /** @description urn:proofline:api:v2:not_found. No configuration at this target is visible to this caller. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The repository's configuration could not be verified at a pinned commit. Retry after the default-branch capture is verified. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
